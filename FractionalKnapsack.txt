@@ -1,0 +1,51 @@
+def fractional_knapsack(items, capacity):
+
+    # Sort items according to profit/weight ratio
+    items.sort(key=lambda x: x[1] / x[0], reverse=True)
+
+    total_profit = 0
+
+    print("\nWeight\tProfit\tFraction Taken")
+
+    for weight, profit in items:
+
+        if capacity >= weight:
+            # Take the complete item
+            capacity -= weight
+            total_profit += profit
+
+            print(f"{weight}\t{profit}\t1.00")
+
+        else:
+            # Take a fraction of the item
+            fraction = capacity / weight
+            total_profit += profit * fraction
+
+            print(f"{weight}\t{profit}\t{fraction:.2f}")
+
+            break
+
+    return total_profit
+
+
+# Main Program
+n = int(input("Enter number of items: "))
+
+items = []
+
+for i in range(n):
+    print("\nEnter details of item", i + 1)
+
+    weight = float(input("Enter weight: "))
+    profit = float(input("Enter profit: "))
+
+    items.append((weight, profit))
+
+capacity = float(input("\nEnter knapsack capacity: "))
+
+max_profit = fractional_knapsack(items, capacity)
+
+print("\nMaximum Profit:", max_profit)
+
+print("Time Complexity: O(n log n)")
+print("Auxiliary Space Complexity: O(n)")

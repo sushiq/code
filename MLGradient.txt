@@ -1,0 +1,62 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Given function
+def function(x):
+    return (x + 3) ** 2
+
+# Derivative of the function
+def gradient(x):
+    return 2 * (x + 3)
+
+# Initial values
+x = 2
+learning_rate = 0.1
+iterations = 100
+tolerance = 0.000001
+
+# Store values for plotting
+x_history = [x]
+y_history = [function(x)]
+
+# Gradient Descent Algorithm
+for i in range(iterations):
+
+    new_x = x - learning_rate * gradient(x)
+
+    x_history.append(new_x)
+    y_history.append(function(new_x))
+
+    print(f"Iteration {i+1}: x = {new_x:.6f}, "
+          f"y = {function(new_x):.6f}")
+
+    if abs(new_x - x) < tolerance:
+        x = new_x
+        break
+
+    x = new_x
+
+# Display final result
+print("\nLocal minimum at x =", round(x, 4))
+print("Minimum value of y =", round(function(x), 4))
+
+# Plot the function
+x_values = np.linspace(-8, 4, 100)
+y_values = function(x_values)
+
+plt.plot(x_values, y_values, label="y = (x+3)^2")
+
+# Plot Gradient Descent steps
+plt.plot(x_history, y_history, "ro-",
+         label="Gradient Descent")
+
+# Mark minimum point
+plt.scatter(x, function(x), color="green",
+            s=100, label="Minimum Point")
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Gradient Descent Algorithm")
+plt.legend()
+plt.grid(True)
+plt.show()

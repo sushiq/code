@@ -1,0 +1,105 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+# 1. Load dataset
+df = pd.read_csv("uber.csv")
+
+print(df.head())
+df.info()
+print(df.describe())
+
+# 2. Data preprocessing
+print("\nMissing values:")
+print(df.isnull().sum())
+
+df.dropna(inplace=True)
+
+df.drop(["Unnamed: 0", "key", "pickup_datetime"],
+        axis=1, inplace=True)
+
+# 3. Identify outliers
+sns.boxplot(x=df["fare_amount"])
+plt.title("Before Outlier Removal")
+plt.show()
+
+# Remove outliers using percentile method
+Q1 = df["fare_amount"].quantile(0.25)
+Q3 = df["fare_amount"].quantile(0.75)
+
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+df = df[(df["fare_amount"] >= lower) &
+        (df["fare_amount"] <= upper)]
+
+sns.boxplot(x=df["fare_amount"])
+plt.title("After Outlier Removal")
+plt.show()
+
+# 4. Check correlation
+print("\nCorrelation Matrix:")
+print(df.corr())
+
+sns.heatmap(df.corr(), annot=True, cmap="coolwarm")
+plt.title("Correlation Heatmap")
+plt.show()
+
+# 5. Define input and target variables
+X = df.drop("fare_amount", axis=1)
+y = df["fare_amount"]
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# 6. Linear Regression
+lr = LinearRegression()
+lr.fit(X_train, y_train)
+lr_pred = lr.predict(X_test)
+
+lr_mae = mean_absolute_error(y_test, lr_pred)
+lr_rmse = np.sqrt(mean_squared_error(y_test, lr_pred))
+lr_r2 = r2_score(y_test, lr_pred)
+
+# 7. Random Forest Regression
+rf = RandomForestRegressor(n_estimators=50,
+                           random_state=42, n_jobs=-1)
+
+rf.fit(X_train, y_train)
+rf_pred = rf.predict(X_test)
+
+rf_mae = mean_absolute_error(y_test, rf_pred)
+rf_rmse = np.sqrt(mean_squared_error(y_test, rf_pred))
+rf_r2 = r2_score(y_test, rf_pred)
+
+# 8. Actual vs Predicted Fares
+comparison = pd.DataFrame({
+    "Actual Fare": y_test.values,
+    "Linear Regression": lr_pred,
+    "Random Forest": rf_pred
+})
+
+print("\nActual vs Predicted Fares:")
+print(comparison.head(10).round(2))
+
+# 9. Compare models
+results = pd.DataFrame({
+    "Model": ["Linear Regression", "Random Forest"],
+    "MAE": [lr_mae, rf_mae],
+    "RMSE": [lr_rmse, rf_rmse],
+    "R2": [lr_r2, rf_r2]
+})
+
+print("\nModel Comparison:")
+print(results.round(4))
+
